@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Цахим хичээлийн самбар</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Mongolian&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f1e3;
+            background-image:
+                radial-gradient(circle at 12% 18%, rgba(185, 28, 28, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 88% 82%, rgba(3, 105, 161, 0.09) 0%, transparent 45%),
+                linear-gradient(180deg, #fbf7ee 0%, #f3ead6 50%, #fbf7ee 100%);
+            color: #1c1917;
+        }
+        .mongolian-vertical {
+            writing-mode: vertical-lr;
+            -webkit-writing-mode: vertical-lr;
+            font-family: 'Noto Sans Mongolian', serif;
+            text-orientation: sideways;
+        }
+        .gold-shimmer {
+            background: linear-gradient(135deg, #fde68a 0%, #f59e0b 45%, #fef3c7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .step-btn {
+            transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .step-active {
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+            border-color: #d97706 !important;
+            box-shadow: 0 6px 18px rgba(180, 83, 9, 0.16);
+            transform: translateX(4px);
+        }
+        .step-active .step-num {
+            background: linear-gradient(135deg, #b91c1c, #d97706);
+            color: #ffffff;
+        }
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-stage {
+            animation: fadeSlide 0.35s ease-out forwards;
+        }
+        /* Цэсний гүйлгэгч */
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #d6c7a9;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-amber-200 selection:text-red-950 relative overflow-x-hidden">
+
+    <!-- Арын уламжлалт босоо монгол бичгийн усан хээ -->
+    <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden flex justify-between px-4 sm:px-10 opacity-[0.055] select-none">
+        <div class="mongolian-vertical text-5xl sm:text-7xl text-red-900 font-bold tracking-widest pt-16">
+            ᠮᠣᠩᠭᠣᠯ ᠪᠢᠴᠢᠭ  бол ᠣᠶᠤᠨ ᠰᠣᠶᠣᠯ ᠤᠨ ᠭᠠᠶᠢᠬᠠᠮᠰᠢᠭᠲᠤ ᠥᠪ
+        </div>
+        <div class="mongolian-vertical text-5xl sm:text-7xl text-amber-900 font-bold tracking-widest pt-24 hidden lg:block">
+            ᠲᠡᠩᠭᠡᠷᠢ ᠡᠴᠡ ᠭᠠᠵᠠᠷ ᠯᠤᠭ᠎ᠠ ᠪᠠᠭᠤᠬᠤ ᠪᠣᠰᠣᠭ᠎ᠠ ᠪᠢᠴᠢᠭ
+        </div>
+    </div>
+
+    <!-- Компьютер дээрх файлаа шууд сонгож турших нууц input -->
+    <input type="file" id="localFileTester" class="hidden">
+
+    <!-- Хааны ордны сүр жавхлант дээд толгой хэсэг -->
+    <header class="sticky top-0 z-30 bg-gradient-to-r from-[#450a0a] via-[#78350f] to-[#0c4a6e] text-white border-b-2 border-amber-400/70 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-300 via-amber-500 to-red-700 p-[2px] shadow-md shadow-amber-500/25 shrink-0">
+                    <div class="w-full h-full bg-red-950 rounded-[14px] flex items-center justify-center border border-amber-300/60">
+                        <span class="mongolian-vertical text-2xl text-amber-300 font-bold leading-none">ᠮ</span>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-base sm:text-xl font-extrabold gold-shimmer tracking-wide">Цахим хичээлийн самбар</h1>
+                    </div>
+                    <p class="text-xs text-amber-100/80">Сэдэв: Монгол бичиг буюу Босоо бичиг, Дэлгэмэл бичиг үсгийн түүх</p>
+                </div>
+            </div>
+
+            <!-- Баруун дээд талын явц -->
+            <div class="flex items-center gap-2.5">
+                <div class="hidden sm:flex items-center gap-2 bg-black/30 backdrop-blur-sm px-3.5 py-1.5 rounded-xl border border-amber-400/30">
+                    <span class="text-xs font-medium text-amber-200/80">Хичээлийн явц:</span>
+                    <span id="progressText" class="text-xs font-extrabold text-amber-300">1 / 10 алхам</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Түүхэн чимэглэлийн тууз -->
+    <div class="relative z-10 max-w-7xl w-full mx-auto px-4 pt-4">
+        <div class="rounded-2xl bg-gradient-to-r from-red-950 via-amber-900 to-sky-950 p-3.5 sm:px-6 text-white shadow-md border border-amber-500/40 flex flex-wrap items-center justify-between gap-3 relative overflow-hidden">
+            <div class="flex items-center gap-3.5 relative z-10">
+                <svg class="w-10 h-10 text-amber-400 shrink-0" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <rect x="14" y="14" width="36" height="36" rx="4" transform="rotate(45 32 32)" stroke="#fbbf24"/>
+                    <rect x="18" y="18" width="28" height="28" rx="2" stroke="#f59e0b"/>
+                    <circle cx="32" cy="32" r="7" fill="#dc2626" stroke="#fde047" stroke-width="2"/>
+                    <path d="M32 6V14M32 50V58M6 32H14M50 32H58" stroke="#fde047" stroke-linecap="round"/>
+                </svg>
+                <div>
+                    <div class="text-[11px] uppercase tracking-widest text-amber-300 font-bold">1204–1206 он • Төрт ёс ба Бичиг соёлын сэргэн мандалт</div>
+                    <div class="text-xs sm:text-sm text-amber-50/95 font-medium">Чингис хааны зарлигаар Тататунгаа бичээч хан хөвгүүдэд монгол бичиг зааж, төрийн албан ёсны бичиг болгов.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Үндсэн ажлын талбар (Зүүн талд цэс, Баруун талд тоглуулагч дэлгэц) -->
+    <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 py-4 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- ЗҮҮН БАГАНА: 10 үе шатны цэс -->
+        <aside class="lg:col-span-4 bg-[#fffdf9]/95 backdrop-blur-sm rounded-3xl border-2 border-amber-300/70 p-4 shadow-md space-y-3">
+            <div class="flex items-center justify-between px-1 pb-2 border-b border-amber-200/80">
+                <h2 class="text-xs font-extrabold uppercase tracking-wider text-red-950">Хичээлийн дараалал</h2>
+                <span class="text-[11px] font-bold text-amber-800 bg-amber-100/80 px-2.5 py-0.5 rounded-full border border-amber-300">10 үе шат</span>
+            </div>
+
+            <nav id="stepsMenu" class="space-y-2 max-h-[65vh] overflow-y-auto pr-1 custom-scroll">
+                <!-- JavaScript-ээр 10 үе шат үүснэ -->
+            </nav>
+        </aside>
+
+        <!-- БАРУУН БАГАНА: Үндсэн тоглуулагч дэлгэц -->
+        <section class="lg:col-span-8 bg-[#fffdf9] rounded-3xl border-2 border-amber-400/70 shadow-lg overflow-hidden flex flex-col min-h-[540px] sm:min-h-[630px]">
+            
+            <!-- Дэлгэцийн дээд мэдээллийн мөр -->
+            <div class="px-5 py-3.5 bg-gradient-to-r from-amber-100/90 via-[#fffbeb] to-sky-100/70 border-b-2 border-amber-300/70 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <span id="stageIcon" class="text-2xl">📋</span>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h3 id="stageTitle" class="text-base sm:text-lg font-extrabold text-red-950">1. Хичээлийн дэг</h3>
+                        </div>
+                        <p id="stageDesc" class="text-xs text-stone-600">Хичээлд баримтлах дэг, дүрэм болон ажиллах зарчим</p>
+                    </div>
+                </div>
+
+                <!-- Турших товч -->
+                <div class="flex items-center gap-2">
+                    <button id="testLocalFileBtn" class="px-3 py-1.5 rounded-xl bg-white hover:bg-amber-50 text-stone-800 text-xs font-bold border border-amber-300 shadow-xs transition cursor-pointer" title="Компьютер дээрх файлаа сонгож шууд турших">
+                        📂 Файл сонгож турших
+                    </button>
+                </div>
+            </div>
+
+            <!-- Дэлгэцийн гол контент (MP4 / JPG / HTML iframe / Веб холбоос энд ачаална) -->
+            <div id="stageContent" class="flex-1 bg-stone-950 relative flex items-center justify-center overflow-hidden animate-stage">
+                <!-- Агуулга JavaScript-ээр орж ирнэ -->
+            </div>
+
+            <!-- Дэлгэцийн доод удирдлага (Өмнөх / Дараагийн алхам) -->
+            <div class="px-5 py-3.5 bg-gradient-to-r from-amber-50 via-[#fdf8ee] to-amber-50 border-t-2 border-amber-300/70 flex items-center justify-between gap-3">
+                <button id="prevStepBtn" class="px-4 py-2 rounded-xl bg-white hover:bg-amber-100/60 text-stone-800 border border-amber-300 text-xs sm:text-sm font-bold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5">
+                    <span>←</span>
+                    <span>Өмнөх хэсэг</span>
+                </button>
+
+                <button id="nextStepBtn" class="px-5 py-2 rounded-xl bg-gradient-to-r from-red-800 via-amber-700 to-amber-600 hover:from-red-900 hover:to-amber-700 text-white text-xs sm:text-sm font-extrabold shadow-md shadow-amber-800/20 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5">
+                    <span>Дараагийн хэсэг</span>
+                    <span>→</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        /**
+         * ХИЧЭЭЛИЙН 10 ҮЕ ШАТНЫ ТОХИРГОО
+         */
+        const lessonSteps = [
+            {
+                id: 1,
+                title: "Хичээлийн дэг",
+                type: "mp4",
+                src: "deg.mp4",
+                icon: "📋",
+                desc: "Хичээлд баримтлах дэг, дүрэм болон ажиллах зарчим"
+            },
+            {
+                id: 2,
+                title: "Хичээлийн сэдэлжүүлэлт",
+                type: "mp4",
+                src: "sedeljuulelt.mp4",
+                icon: "✨",
+                desc: "Хичээлийн сэдэвтэй холбогдох сонирхолтой сэдэлжүүлэлт"
+            },
+            {
+                id: 3,
+                title: "Зорилго",
+                type: "mp4",
+                src: "zorilgo.mp4",
+                icon: "🎯",
+                desc: "Энэхүү хичээлээр эзэмших мэдлэг, чадварын зорилго"
+            },
+            {
+                id: 4,
+                title: "Бүтээлч уншлага",
+                type: "html",
+                src: "unshlaga.html",
+                icon: "📺",
+                desc: "ТВ уншлагын самбар дээр эх бичвэрийг дуу хоолойтой зэрэгцүүлэн унших"
+            },
+            {
+                id: 5,
+                title: "Явцын үнэлгээ",
+                type: "html",
+                src: "yavts.html",
+                icon: "📝",
+                desc: "Ойлголтоо бататгах явцын интерактив дасгал, асуулт"
+            },
+            {
+                id: 6,
+                title: "Монгол бичиг уншлага",
+                type: "png",
+                src: "unshlaga.png",
+                icon: "🖼️",
+                desc: "Монгол бичгийн эх бичвэрийг харж унших дадлага"
+            },
+            {
+                id: 7,
+                title: "Эвхмэл бичиг зурах",
+                type: "mp4",
+                src: "evhmel.mp4",
+                icon: "🖌️",
+                desc: "Уламжлалт эвхмэл бичгийн тиг, зурах аргачлал"
+            },
+            {
+                id: 8,
+                title: "Excel dadlaga",
+                type: "mp4",
+                src: "excel.mp4",
+                icon: "📊",
+                desc: "Excel программ дээр гүйцэтгэх дадлага ажлын заавар"
+            },
+            {
+                id: 9,
+                title: "Үнэлгээ",
+                type: "html",
+                src: "unelgee.html",
+                icon: "🏆",
+                desc: "Хичээлийн эцсийн мэдлэг шалгах онооны шатлалтай сорил"
+            },
+            {
+                id: 10,
+                title: "Дүгнэлт",
+                type: "link",
+                src: "https://padlet.com",
+                icon: "🌐",
+                desc: "Хичээлийн дүгнэлт, сэтгэгдэл бичих цахим самбар"
+            }
+        ];
+
+        let currentStepIdx = 0;
+
+        const stepsMenu = document.getElementById('stepsMenu');
+        const stageIcon = document.getElementById('stageIcon');
+        const stageTitle = document.getElementById('stageTitle');
+        const stageDesc = document.getElementById('stageDesc');
+        const stageContent = document.getElementById('stageContent');
+        const progressText = document.getElementById('progressText');
+        const prevStepBtn = document.getElementById('prevStepBtn');
+        const nextStepBtn = document.getElementById('nextStepBtn');
+        const testLocalFileBtn = document.getElementById('testLocalFileBtn');
+        const localFileTester = document.getElementById('localFileTester');
+
+        // Зүүн талын 10 алхмын цэсийг зурах
+        function renderMenu() {
+            stepsMenu.innerHTML = '';
+            lessonSteps.forEach((step, idx) => {
+                const isActive = idx === currentStepIdx;
+                const btn = document.createElement('button');
+                btn.className = `step-btn w-full text-left p-3 rounded-2xl border flex items-center gap-3 cursor-pointer ${
+                    isActive ? 'step-active' : 'bg-white border-amber-200/60 hover:border-amber-400 hover:bg-amber-50/50'
+                }`;
+
+                btn.innerHTML = `
+                    <div class="step-num w-8 h-8 rounded-xl flex items-center justify-center text-xs font-extrabold shrink-0 transition ${
+                        isActive ? 'bg-amber-600 text-white' : 'bg-amber-100/70 text-stone-700'
+                    }">
+                        ${step.id}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-1.5">
+                            <span class="text-sm font-bold text-stone-900 truncate">${step.title}</span>
+                            <span class="text-xs shrink-0">${step.icon}</span>
+                        </div>
+                    </div>
+                `;
+
+                btn.addEventListener('click', () => loadStep(idx));
+                stepsMenu.appendChild(btn);
+            });
+        }
+
+        // Сонгосон алхмыг баруун дэлгэц дээр ачаалах
+        function loadStep(idx, customBlobUrl = null, customFileName = null) {
+            currentStepIdx = idx;
+            const step = lessonSteps[idx];
+            const targetSrc = customBlobUrl || step.src;
+
+            renderMenu();
+
+            // Дээд мэдээлэл шинэчлэх
+            stageIcon.textContent = step.icon;
+            stageTitle.textContent = `${step.id}. ${step.title}`;
+            stageDesc.textContent = step.desc;
+            progressText.textContent = `${step.id} / ${lessonSteps.length} алхам`;
+
+            // Өмнөх / Дараагийн товч идэвхжүүлэх
+            prevStepBtn.disabled = idx === 0;
+            nextStepBtn.disabled = idx === lessonSteps.length - 1;
+
+            // Анимейшн дахин эхлүүлэх
+            stageContent.classList.remove('animate-stage');
+            void stageContent.offsetWidth;
+            stageContent.classList.add('animate-stage');
+
+            if (step.type === 'mp4') {
+                stageContent.className = "flex-1 bg-stone-950 relative flex items-center justify-center overflow-hidden animate-stage";
+                stageContent.innerHTML = `
+                    <video id="activeVideo" class="w-full h-full max-h-[600px] object-contain" controls autoplay playsinline src="${targetSrc}">
+                        Таны хөтөч видео тоглуулахыг дэмжихгүй байна.
+                    </video>
+                    <div id="videoFallback" class="hidden absolute inset-0 bg-stone-950/95 text-white flex flex-col items-center justify-center p-6 text-center space-y-3">
+                        <div class="w-16 h-16 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-3xl">🎬</div>
+                        <h4 class="text-lg font-bold text-amber-300">Видео файл олдсонгүй</h4>
+                        <p class="text-xs sm:text-sm text-stone-300 max-w-md leading-relaxed">
+                            Видео файлаа ижил хавтсанд байршуулах эсвэл дээд талын <strong>«📂 Файл сонгож турших»</strong> товчоор сонгож үзнэ үү.
+                        </p>
+                    </div>
+                `;
+                const vid = document.getElementById('activeVideo');
+                const fb = document.getElementById('videoFallback');
+                vid.addEventListener('error', () => {
+                    vid.classList.add('hidden');
+                    fb.classList.remove('hidden');
+                });
+
+            } else if (step.type === 'jpg') {
+                stageContent.className = "flex-1 bg-stone-900 relative flex items-center justify-center p-4 overflow-auto animate-stage";
+                stageContent.innerHTML = `
+                    <img id="activeImage" src="${targetSrc}" alt="${step.title}" class="max-w-full max-h-[580px] rounded-2xl shadow-2xl border border-amber-400/30 object-contain">
+                    <div id="imageFallback" class="hidden absolute inset-0 bg-stone-950/95 text-white flex flex-col items-center justify-center p-6 text-center space-y-3">
+                        <div class="w-16 h-16 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-3xl">🖼️</div>
+                        <h4 class="text-lg font-bold text-amber-300">Зургийн файл олдсонгүй</h4>
+                        <p class="text-xs sm:text-sm text-stone-300 max-w-md leading-relaxed">
+                            Зургийн файлаа ижил хавтсанд байршуулах эсвэл дээд талын <strong>«📂 Файл сонгож турших»</strong> товчоор сонгож үзнэ үү.
+                        </p>
+                    </div>
+                `;
+                const img = document.getElementById('activeImage');
+                const fb = document.getElementById('imageFallback');
+                img.addEventListener('error', () => {
+                    img.classList.add('hidden');
+                    fb.classList.remove('hidden');
+                });
+
+            } else if (step.type === 'html') {
+                stageContent.className = "flex-1 bg-white relative flex flex-col overflow-hidden animate-stage";
+                stageContent.innerHTML = `
+                    <iframe src="${targetSrc}" class="w-full flex-1 min-h-[550px] border-0" title="${step.title}"></iframe>
+                `;
+
+            } else if (step.type === 'link') {
+                stageContent.className = "flex-1 bg-gradient-to-br from-[#fbf7ee] via-amber-50 to-sky-50/70 relative flex flex-col items-center justify-center p-6 sm:p-10 text-center animate-stage";
+                stageContent.innerHTML = `
+                    <div class="max-w-lg w-full bg-white rounded-3xl border-2 border-amber-300 p-6 sm:p-8 shadow-xl space-y-5">
+                        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-red-800 to-amber-600 text-white flex items-center justify-center text-3xl shadow-md">
+                            🌐
+                        </div>
+                        <div class="space-y-2">
+                            <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold">ХИЧЭЭЛИЙН ДҮГНЭЛТ</span>
+                            <h4 class="text-xl sm:text-2xl font-extrabold text-stone-900">Цахим дүгнэлтийн самбар</h4>
+                            <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
+                                Доорх товчийг дарж дүгнэлтийн хуудас руу орж өөрийн санал, сэтгэгдлээ үлдээнэ үү.
+                            </p>
+                        </div>
+
+                        <div class="bg-amber-50/60 p-3 rounded-2xl border border-amber-200 flex items-center gap-2">
+                            <input id="customLinkInput" type="url" value="${step.src}" placeholder="https://..." class="flex-1 bg-white border border-amber-300 rounded-xl px-3 py-2 text-xs font-medium text-stone-700 focus:outline-none focus:border-amber-600">
+                            <button id="applyLinkBtn" class="px-3.5 py-2 rounded-xl bg-stone-800 hover:bg-stone-900 text-white text-xs font-bold cursor-pointer transition">
+                                Хадгалах
+                            </button>
+                        </div>
+
+                        <a id="launchLinkBtn" href="${step.src}" target="_blank" rel="noopener noreferrer" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-red-800 via-amber-700 to-amber-600 hover:from-red-900 hover:to-amber-700 text-white font-extrabold text-sm shadow-lg shadow-amber-700/25 flex items-center justify-center gap-2 transition">
+                            <span>Дүгнэлтийн сайт руу орох</span>
+                            <span>↗</span>
+                        </a>
+                    </div>
+                `;
+
+                const linkInput = document.getElementById('customLinkInput');
+                const applyBtn = document.getElementById('applyLinkBtn');
+                const launchLink = document.getElementById('launchLinkBtn');
+
+                applyBtn.addEventListener('click', () => {
+                    const val = linkInput.value.trim();
+                    if (!val) return;
+                    lessonSteps[9].src = val;
+                    launchLink.href = val;
+                    applyBtn.textContent = "Хадгалагдлаа ✓";
+                    applyBtn.className = "px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer transition";
+                    setTimeout(() => {
+                        applyBtn.textContent = "Хадгалах";
+                        applyBtn.className = "px-3.5 py-2 rounded-xl bg-stone-800 hover:bg-stone-900 text-white text-xs font-bold cursor-pointer transition";
+                    }, 2000);
+                });
+            }
+        }
+
+        // Компьютерээс шууд MP4, JPG эсвэл HTML файл сонгож турших
+        testLocalFileBtn.addEventListener('click', () => {
+            const step = lessonSteps[currentStepIdx];
+            if (step.type === 'mp4') localFileTester.accept = 'video/mp4,video/*';
+            else if (step.type === 'jpg') localFileTester.accept = 'image/jpeg,image/png,image/*';
+            else localFileTester.accept = '.html,.htm';
+            localFileTester.click();
+        });
+
+        localFileTester.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const blobUrl = URL.createObjectURL(file);
+            loadStep(currentStepIdx, blobUrl, file.name);
+        });
+
+        // Өмнөх / Дараагийн алхам товчнууд
+        prevStepBtn.addEventListener('click', () => {
+            if (currentStepIdx > 0) loadStep(currentStepIdx - 1);
+        });
+
+        nextStepBtn.addEventListener('click', () => {
+            if (currentStepIdx < lessonSteps.length - 1) loadStep(currentStepIdx + 1);
+        });
+
+        // Эхний алхмыг ачаалах
+        loadStep(0);
+    </script>
+</body>
+</html>
