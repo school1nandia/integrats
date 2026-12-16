@@ -227,7 +227,7 @@
             {
                 id: 6,
                 title: "Монгол бичиг уншлага",
-                type: "png",
+                type: "img",
                 src: "unshlaga.png",
                 icon: "🖼️",
                 desc: "Монгол бичгийн эх бичвэрийг харж унших дадлага"
@@ -260,7 +260,7 @@
                 id: 10,
                 title: "Дүгнэлт",
                 type: "link",
-                src: "https://padlet.com",
+                src: "https://padlet.com/tseetiyanandia/padlet-s026fuce9btxayvvdpyq",
                 icon: "🌐",
                 desc: "Хичээлийн дүгнэлт, сэтгэгдэл бичих цахим самбар"
             }
@@ -332,7 +332,57 @@
             stageContent.classList.add('animate-stage');
 
             if (step.type === 'mp4') {
-                stageContent.className = "flex-1 bg-stone-950 relative flex items-center justify-center overflow-hidden animate-stage";
+                stageContent.className = "flex-1 bg-stone-950 relative flex items-center justify-center overflow-hidden min-h-[540px] animate-stage";
+                stageContent.innerHTML = `
+                    <video id="activeVideo" class="w-full h-full max-h-[600px] object-contain" controls autoplay playsinline src="${targetSrc}">
+                        Таны хөтөч видео тоглуулахыг дэмжихгүй байна.
+                    </video>
+                    <div id="videoFallback" class="hidden absolute inset-0 bg-stone-950/95 text-white flex flex-col items-center justify-center p-6 text-center space-y-3">
+                        <div class="w-16 h-16 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-3xl">🎬</div>
+                        <h4 class="text-lg font-bold text-amber-300">Видео файл олдсонгүй</h4>
+                        <p class="text-xs sm:text-sm text-stone-300 max-w-md leading-relaxed">
+                            Видео файлаа ижил хавтсанд байршуулах эсвэл дээд талын <strong>«📂 Файл сонгож турших»</strong> товчоор сонгож үзнэ үү.
+                        </p>
+                    </div>
+                `;
+                const vid = document.getElementById('activeVideo');
+                const fb = document.getElementById('videoFallback');
+                if (vid && fb) {
+                    vid.addEventListener('error', () => {
+                        vid.classList.add('hidden');
+                        fb.classList.remove('hidden');
+                    });
+                }
+
+            } else if (step.type === 'img' || step.type === 'jpg' || step.type === 'png') {
+                stageContent.className = "flex-1 bg-stone-900 relative flex items-center justify-center p-4 overflow-auto min-h-[540px] animate-stage";
+                stageContent.innerHTML = `
+                    <img id="activeImage" src="${targetSrc}" alt="${step.title}" class="max-w-full max-h-[580px] rounded-2xl shadow-2xl border border-amber-400/30 object-contain">
+                    <div id="imageFallback" class="hidden absolute inset-0 bg-stone-950/95 text-white flex flex-col items-center justify-center p-6 text-center space-y-3">
+                        <div class="w-16 h-16 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-3xl">🖼️</div>
+                        <h4 class="text-lg font-bold text-amber-300">Зургийн файл олдсонгүй</h4>
+                        <p class="text-xs sm:text-sm text-stone-300 max-w-md leading-relaxed">
+                            Зургийн файлаа ижил хавтсанд байршуулах эсвэл дээд талын <strong>«📂 Файл сонгож турших»</strong> товчоор сонгож үзнэ үү.
+                        </p>
+                    </div>
+                `;
+                const img = document.getElementById('activeImage');
+                const fb = document.getElementById('imageFallback');
+                if (img && fb) {
+                    img.addEventListener('error', () => {
+                        img.classList.add('hidden');
+                        fb.classList.remove('hidden');
+                    });
+                }
+
+            } else if (step.type === 'html') {
+                stageContent.className = "flex-1 bg-white relative flex flex-col overflow-hidden min-h-[550px] animate-stage";
+                stageContent.innerHTML = `
+                    <iframe src="${targetSrc}" class="w-full flex-1 min-h-[550px] border-0" title="${step.title}"></iframe>
+                `;
+
+            } else if (step.type === 'link') {
+                stageContent.className = "flex-1 bg-gradient-to-br from-[#fbf7ee] via-amber-50 to-sky-50/70 relative flex flex-col items-center justify-center p-6 sm:p-10 text-center min-h-[540px] animate-stage";
                 stageContent.innerHTML = `
                     <video id="activeVideo" class="w-full h-full max-h-[600px] object-contain" controls autoplay playsinline src="${targetSrc}">
                         Таны хөтөч видео тоглуулахыг дэмжихгүй байна.
@@ -425,11 +475,11 @@
             }
         }
 
-        // Компьютерээс шууд MP4, JPG эсвэл HTML файл сонгож турших
+        // Компьютерээс шууд MP4, PNG/JPG эсвэл HTML файл сонгож турших
         testLocalFileBtn.addEventListener('click', () => {
             const step = lessonSteps[currentStepIdx];
             if (step.type === 'mp4') localFileTester.accept = 'video/mp4,video/*';
-            else if (step.type === 'jpg') localFileTester.accept = 'image/jpeg,image/png,image/*';
+            else if (step.type === 'img' || step.type === 'jpg' || step.type === 'png') localFileTester.accept = 'image/png,image/jpeg,image/*';
             else localFileTester.accept = '.html,.htm';
             localFileTester.click();
         });
